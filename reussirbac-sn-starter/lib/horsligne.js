@@ -67,9 +67,10 @@ export async function envoyerAttente(supabase, userId) {
   const liste = await listerAttente();
   for (const it of liste) {
     if (it.user_id !== userId) continue; // appartient à un autre compte : on n'y touche pas
-    const { error } = await supabase.from('quiz_resultats').insert({ user_id: userId, quiz_id: it.quiz_id, score: it.score, total: it.total });
+    // Score fait sans réseau : enregistré « hors ligne » (progression oui, points non) — script SQL 27
+    const { error } = await supabase.rpc('quiz_resultat_hors_ligne', { p_quiz: it.quiz_id, p_score: it.score });
     if (!error) { await retirerAttente(it.cle); envoyes++; }
-    else if (error.code === '23503' || error.code === '23514') await retirerAttente(it.cle); // quiz supprimé ou score invalide : inutile de réessayer
+    else if (/quiz_indisponible|23503|23514/.test(`${error.code} ${error.message}`)) await retirerAttente(it.cle); // quiz supprimé ou plus accessible : inutile de réessayer
   }
   return envoyes;
 }
@@ -119,7 +120,8 @@ export async function telechargerChapitre(supabase, chapitreId, userId, onEtape 
   const { data: qz } = await supabase.from('quiz').select('id, titre, description, statut, cree_le').eq('chapitre_id', chapitreId);
   const quizList = [];
   for (const q of (qz || []).filter((x) => x.statut === 'publie')) {
-    const { data: qs } = await supabase.from('quiz_questions').select('*').eq('quiz_id', q.id).order('ordre');
+    // Avec les réponses, pour corriger sans réseau (seulement si l'élève a le droit de lire ce quiz)
+    const { data: qs } = await supabase.rpc('quiz_questions_hors_ligne', { p_quiz: q.id });
     if (qs && qs.length) quizList.push({ id: q.id, titre: q.titre, description: q.description, questions: qs });
   }
 
