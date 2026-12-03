@@ -128,7 +128,8 @@ function QuizForm({ niveaux, initial, onDone }) {
   // En modification : charge les questions existantes
   useEffect(() => {
     if (!isEdit) return;
-    supabase.from('quiz_questions').select('*').eq('quiz_id', initial.id).order('ordre').then(({ data }) => {
+    // Avec les bonnes réponses : réservé aux admins (les élèves ne peuvent plus les lire, script SQL 28)
+    supabase.rpc('admin_quiz_questions', { p_quiz: initial.id }).then(({ data }) => {
       if (data && data.length) {
         setQuestions(data.map((q) => ({ enonce: q.enonce, options: Array.isArray(q.options) ? q.options : ['', ''], bonne: q.bonne_reponse, explication: q.explication || '' })));
       }
