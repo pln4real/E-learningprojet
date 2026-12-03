@@ -1484,3 +1484,77 @@ button.hl-item { flex-direction: column; padding: 12px 14px; gap: 3px; cursor: p
 .dc-mise-corps label { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
 .dc-mise-corps input[type=range] { width: 100%; }
 .dc-mise-corps small { color: var(--ink-soft); font-size: 12.5px; line-height: 1.4; }
+
+/* ---------- Plan de révision (/plan) ---------- */
+.pl-page { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+.pl-doux { color: var(--ink-soft); font-size: 14.5px; }
+.pl-aide { display: block; color: var(--ink-soft); font-size: 12.5px; margin: 8px 0 0; line-height: 1.45; }
+.pl-actions-centre { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.pl-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.pl-compte { display: flex; flex-direction: column; }
+.pl-j { font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1; color: var(--green); }
+.pl-avant { color: var(--ink-soft); font-size: 14px; margin-top: 4px; }
+.pl-btn-petit { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; }
+.pl-rythme { border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; border: 1px solid; }
+.pl-rythme strong { font-size: 15px; }
+.pl-rythme-large { background: #E7F6EE; border-color: #B9E2CB; color: #14532D; }
+.pl-rythme-juste { background: var(--green-soft); border-color: #C9CDF2; color: var(--green-deep); }
+.pl-rythme-serre { background: #FFF3E0; border-color: #F5D29B; color: #7A4300; }
+.pl-rythme-termine { background: var(--gold-soft); border-color: #F2B8CA; color: #7D0F33; }
+.pl-carte { margin-bottom: 16px; }
+.pl-carte h2 { font-size: 1.35rem; margin: 0 0 10px; }
+.pl-carte-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pl-compteur { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.pl-taches { list-style: none; margin: 6px 0 0; padding: 0; }
+.pl-tache { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.pl-tache:first-child { border-top: 0; }
+.pl-coche { color: var(--line); flex: 0 0 auto; padding-top: 2px; }
+.pl-tache.fait .pl-coche { color: #15803D; }
+.pl-tache-corps { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.pl-tache-haut { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pl-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 20px; background: var(--green-soft); color: var(--green); }
+.pl-b-a_revoir { background: #FFF3E0; color: #9A5200; }
+.pl-b-rappel { background: #EEF2FF; color: #4338CA; }
+.pl-b-bac_blanc { background: var(--gold-soft); color: var(--gold); }
+.pl-duree { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+.pl-tache-titre { display: inline-flex; align-items: flex-start; gap: 7px; font-weight: 700; color: var(--ink); text-decoration: none; font-size: 15px; line-height: 1.35; }
+.pl-tache-titre .icon { flex: 0 0 auto; margin-top: 2px; color: var(--green); }
+.pl-tache-titre:hover { text-decoration: underline; }
+.pl-tache.fait .pl-tache-titre { color: var(--ink-soft); text-decoration: line-through; }
+.pl-tache.verrou .pl-tache-titre .icon { color: var(--gold); }
+.pl-tache-ou { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.pl-bravo { margin: 12px 0 0; display: flex; align-items: center; gap: 6px; }
+.pl-semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.pl-jour { border: 1px solid var(--line); border-radius: 10px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg); min-width: 0; }
+.pl-jour-nom { font-size: 11px; text-transform: capitalize; color: var(--ink-soft); font-weight: 600; }
+.pl-jour-num { font-size: 16px; font-weight: 700; }
+.pl-jour-etat { font-size: 10.5px; color: var(--ink-soft); min-height: 14px; }
+.pl-jour.repos { opacity: .55; }
+.pl-jour.fait { background: #E7F6EE; border-color: #B9E2CB; }
+.pl-jour.fait .pl-jour-etat { color: #15803D; }
+.pl-jour.auj { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft); }
+.pl-matiere { padding: 10px 0; border-top: 1px solid var(--line); }
+.pl-matiere:first-of-type { border-top: 0; }
+.pl-matiere-haut { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.pl-prio { font-style: normal; font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .04em; }
+.pl-barre { display: flex; height: 8px; border-radius: 6px; background: var(--bg); overflow: hidden; border: 1px solid var(--line); }
+.pl-barre i, .pl-legende i { display: block; height: 100%; }
+.pl-barre .m, .pl-legende .m { background: #16A34A; }
+.pl-barre .c, .pl-legende .c { background: #93C5FD; }
+.pl-barre .f, .pl-legende .f { background: #F59E0B; }
+.pl-faibles { font-size: 12.5px; color: #9A5200; margin: 6px 0 0; }
+.pl-faibles a { color: inherit; font-weight: 600; }
+.pl-legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); margin: 12px 0 0; }
+.pl-legende span { display: inline-flex; align-items: center; gap: 5px; }
+.pl-legende i { width: 10px; height: 10px; border-radius: 3px; }
+.pl-form h1 { font-size: 1.7rem; margin: 0 0 6px; }
+.pl-form .field { margin-top: 16px; }
+.pl-label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; font-weight: 600; }
+.pl-puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-puce { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 20px; padding: 8px 14px; font-family: var(--body); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pl-puce.on { background: var(--green); border-color: var(--green); color: #F4F1E8; }
+.pl-actions { display: flex; gap: 10px; margin-top: 20px; }
+.pl-actions .btn-light, .pl-actions .btn-primary { width: auto; flex: 1; }
+.pl-raccourci { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit; }
+.pl-raccourci b { font-family: var(--display); font-size: 1.6rem; color: var(--green); }
+@media (max-width: 420px) { .pl-semaine { gap: 4px; } .pl-jour-num { font-size: 14px; } }

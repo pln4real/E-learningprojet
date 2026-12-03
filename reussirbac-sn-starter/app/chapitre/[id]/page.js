@@ -58,6 +58,16 @@ export default function ChapitrePage() {
       }
       quizzes.sort((a, b) => new Date(a.cree_le) - new Date(b.cree_le));
       setQuizList(quizzes);
+      // Arrivée depuis le plan de révision : ?r=<contenu> ou ?quiz=<quiz> ouvre directement le bon onglet
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rId = params.get('r');
+        const qId = params.get('quiz');
+        const cible = rId && [...(data?.ressources || []), ...(Array.isArray(lock) ? lock : [])].find((x) => x.id === rId);
+        const onglet = cible && TABS.find((t) => t.match(cible));
+        if (onglet) { setTabKey(onglet.key); setSelectedId(rId); }
+        else if (qId && quizzes.some((q) => q.id === qId)) { setTabKey('quiz'); setQuizId(qId); }
+      } catch (e) { /* lien simple : rien à présélectionner */ }
       setLoading(false);
     }
     load();

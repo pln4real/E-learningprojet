@@ -57,6 +57,7 @@ export default function MenuBurger({ className = '' }) {
             {(niveaux || []).map((n) => lien(`/classe/${n.id}`, n.nom))}
 
             <p className="mb-titre">Outils</p>
+            {lien('/plan', 'Mon plan de révision')}
             {lien('/atelier', 'Atelier d\'entraînement')}
             {lien('/amis', 'Mon cercle')}
             {lien('/bibliotheque', 'Bibliothèque')}

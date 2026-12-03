@@ -66,8 +66,8 @@ export default function Accueil() {
             <div className="lp-cta">
               {connecte ? (
                 <>
-                  <a className="lp-btn lp-btn-main" href="#niveaux">Continuer mes cours</a>
-                  <Link className="lp-btn lp-btn-line" href="/profil">Ma progression</Link>
+                  <Link className="lp-btn lp-btn-main" href="/plan">Mon programme du jour</Link>
+                  <a className="lp-btn lp-btn-line" href="#niveaux">Continuer mes cours</a>
                 </>
               ) : (
                 <>
