@@ -8,6 +8,7 @@ import { viderTout } from '../../lib/horsligne';
 import Topbar from '../components/Topbar';
 import MonAbonnement from '../components/MonAbonnement';
 import Icon from '../components/Icon';
+import { ecartJours, jourIso } from '../../lib/plan';
 
 const PALIERS = { gratuit: 'Gratuit', abonne: 'Abonné', premium: 'Premium' };
 
@@ -28,6 +29,7 @@ export default function ProfilPage() {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [msgPw, setMsgPw] = useState(null);
+  const [plan, setPlan] = useState(null);
 
   useEffect(() => {
     let actif = true;
@@ -66,6 +68,9 @@ export default function ProfilPage() {
       });
       setQuiz(Object.values(best).sort((a, b) => new Date(b.fait_le) - new Date(a.fait_le)));
       setEtat('ok');
+      // Plan de révision (silencieux si le script SQL 26 n'est pas encore lancé)
+      const pl = await supabase.from('plan_revision').select('date_examen').eq('user_id', user.id).maybeSingle();
+      if (actif && !pl.error) setPlan(pl.data);
     }
     charger();
     return () => { actif = false; };
@@ -141,6 +146,18 @@ export default function ProfilPage() {
         <section className="card profil-card">
           <h2 className="brand-font">Mon abonnement</h2>
           <MonAbonnement userId={user.id} palier={palier} />
+        </section>
+
+        <section className="card profil-card">
+          <Link href="/plan" className="pl-raccourci">
+            <span>
+              <h2 className="brand-font" style={{ margin: 0 }}>Mon plan de révision</h2>
+              <span className="pl-doux">{plan ? 'Ton programme du jour t\'attend.' : 'Crée ton plan jusqu\'au Bac : chaque jour, tu sais quoi travailler.'}</span>
+            </span>
+            {plan && ecartJours(jourIso(), plan.date_examen) > 0
+              ? <b>J-{ecartJours(jourIso(), plan.date_examen)}</b>
+              : <Icon name="chevron" size={20} style={{ transform: 'rotate(-90deg)' }} />}
+          </Link>
         </section>
 
         <section className="card profil-card">
