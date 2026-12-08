@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { viderTout } from '../../lib/horsligne';
 import Topbar from '../components/Topbar';
 import MonAbonnement from '../components/MonAbonnement';
+import ChoixLycee from '../components/ChoixLycee';
 import Icon from '../components/Icon';
 import { ecartJours, jourIso } from '../../lib/plan';
 
@@ -30,6 +31,7 @@ export default function ProfilPage() {
   const [pw2, setPw2] = useState('');
   const [msgPw, setMsgPw] = useState(null);
   const [plan, setPlan] = useState(null);
+  const [lycee, setLycee] = useState(undefined); // undefined = pas encore activé (script SQL 29)
 
   useEffect(() => {
     let actif = true;
@@ -71,6 +73,9 @@ export default function ProfilPage() {
       // Plan de révision (silencieux si le script SQL 26 n'est pas encore lancé)
       const pl = await supabase.from('plan_revision').select('date_examen').eq('user_id', user.id).maybeSingle();
       if (actif && !pl.error) setPlan(pl.data);
+      // Lycée (silencieux si le script SQL 29 n'est pas encore lancé)
+      const ly = await supabase.from('profils').select('lycee_id, lycees(id, nom, ville, statut)').eq('id', user.id).maybeSingle();
+      if (actif && !ly.error) setLycee(ly.data?.lycees || null);
     }
     charger();
     return () => { actif = false; };
@@ -159,6 +164,14 @@ export default function ProfilPage() {
               : <Icon name="chevron" size={20} style={{ transform: 'rotate(-90deg)' }} />}
           </Link>
         </section>
+
+        {lycee !== undefined && (
+          <section className="card profil-card">
+            <h2 className="brand-font">Mon lycée</h2>
+            <p className="pl-doux" style={{ marginTop: 0 }}>Pour le classement du <Link href="/bac-blanc">Bac blanc national</Link> par lycée.</p>
+            <ChoixLycee actuel={lycee} onChange={setLycee} />
+          </section>
+        )}
 
         <section className="card profil-card">
           <h2 className="brand-font">Ma progression</h2>

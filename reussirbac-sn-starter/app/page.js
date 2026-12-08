@@ -76,6 +76,7 @@ export default function Accueil() {
                 </>
               )}
             </div>
+            <Link className="lp-bac-blanc" href="/bac-blanc">Bac blanc national : le même sujet pour tout le Sénégal, ouverture en avril →</Link>
           </div>
 
           <div className="lp-cloth">
