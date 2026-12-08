@@ -43,6 +43,7 @@ export default function Accueil() {
         <nav className="lp-nav-links" aria-label="Navigation principale">
           <a className="hide-s" href="#niveaux">Classes</a>
           <a className="hide-s" href="#fonctions">Fonctions</a>
+          <Link className="hide-s" href="/annales">Annales</Link>
           <Link className="hide-s" href="/bibliotheque">Bibliothèque</Link>
           <Link className="hide-s" href="/tarifs">Tarifs</Link>
           <Link className="hide-s" href="/moyenne">Ma moyenne</Link>

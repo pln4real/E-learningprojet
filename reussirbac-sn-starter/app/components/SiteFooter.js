@@ -54,6 +54,7 @@ export default function SiteFooter() {
           <nav className="ft-col" aria-label="Découvrir">
             <h3>Découvrir</h3>
             <ul>
+              <li><Link href="/annales">Annales corrigées</Link></li>
               <li><Link href="/tarifs">Tarifs</Link></li>
               <li><Link href="/moyenne">Calculer ma moyenne</Link></li>
               <li><Link href="/profil">Mon profil</Link></li>
