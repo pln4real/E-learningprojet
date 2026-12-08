@@ -42,6 +42,8 @@ const securite = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false, // ne pas annoncer la technologie utilisée
+  // pdf.js lit le texte des énoncés côté serveur (pages publiques /annales) : chargé tel quel, sans être empaqueté
+  experimental: { serverComponentsExternalPackages: ['pdfjs-dist'] },
   async headers() {
     return [
       { source: '/:path*', headers: securite },

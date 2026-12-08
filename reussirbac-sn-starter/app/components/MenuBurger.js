@@ -61,6 +61,7 @@ export default function MenuBurger({ className = '' }) {
             {lien('/bac-blanc', 'Bac blanc national')}
             {lien('/atelier', 'Atelier d\'entraînement')}
             {lien('/amis', 'Mon cercle')}
+            {lien('/annales', 'Annales corrigées')}
             {lien('/bibliotheque', 'Bibliothèque')}
             {lien('/hors-ligne', 'Mes téléchargements')}
             {lien('/moyenne', 'Ma moyenne')}

@@ -1629,3 +1629,39 @@ button.hl-item { flex-direction: column; padding: 12px 14px; gap: 3px; cursor: p
 .bb-verdict.ko { background: #FBEAE6; color: #7a2a1a; }
 .lp-bac-blanc { display: inline-block; margin-top: 18px; font-size: 14.5px; font-weight: 600; color: var(--gold); text-decoration: none; }
 .lp-bac-blanc:hover { text-decoration: underline; }
+
+/* ---------- Pages publiques « Annales corrigées » (/annales) ---------- */
+.an { padding: 8px 0 72px; max-width: 900px; }
+.an-fil { font-size: 13.5px; color: var(--ink-soft); margin: 4px 0 18px; }
+.an-fil a { color: var(--ink-soft); }
+.an-titre { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 6px 0 12px; }
+.an-chapo { font-size: 17px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 26px; max-width: 62ch; }
+.an-vide { color: var(--ink-soft); }
+.an-classe { margin-top: 34px; }
+.an-classe > h2 { font-size: 28px; margin: 0 0 6px; }
+.an-matiere h3 { font-family: var(--display); font-size: 19px; margin: 22px 0 8px; display: flex; align-items: center; gap: 8px; }
+.an-matiere h3 span { font: 600 12.5px var(--body); background: var(--green-soft); color: var(--green); border-radius: 99px; padding: 2px 9px; }
+.an-liste { list-style: none; margin: 0; padding: 0; background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); }
+.an-liste li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.an-liste li:last-child { border-bottom: 0; }
+.an-liste a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); min-width: 0; }
+.an-liste a b { font-weight: 600; }
+.an-liste a span { font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.an-liste a:hover b { color: var(--gold); }
+.an-type { font: 600 12px var(--body); font-style: normal; white-space: nowrap; border-radius: 99px; padding: 3px 9px; }
+.an-annale { background: var(--gold-soft); color: var(--gold); }
+.an-exercice { background: var(--green-soft); color: var(--green); }
+.an-appel { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--green); color: #fff; border-radius: var(--radius); padding: 18px 20px; margin: 0 0 28px; }
+.an-appel div { display: flex; flex-direction: column; gap: 3px; }
+.an-appel span { font-size: 14.5px; opacity: .85; }
+.an-enonces { display: flex; flex-direction: column; gap: 18px; }
+.an-ex { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.an-ex h2 { font-size: 22px; margin: 0 0 10px; }
+.an-ex p { font-size: 15.5px; line-height: 1.6; margin: 0 0 8px; overflow-wrap: anywhere; }
+.an-verrou { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--line); font-weight: 600; font-size: 14.5px; }
+.an-lien { background: none; border: 0; padding: 0; color: var(--gold); font: 700 14.5px var(--body); cursor: pointer; text-decoration: underline; }
+.an-sommaire { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); margin: 0; padding: 14px 18px 14px 36px; line-height: 1.8; }
+.an-voisins { margin-top: 44px; }
+.an-voisins h2 { font-size: 24px; margin: 0 0 12px; }
+.an-voisins p { margin-top: 14px; }
+@media (max-width: 600px) { .an-appel .lp-btn { width: 100%; } .an-ex { padding: 16px; } }
