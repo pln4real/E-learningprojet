@@ -7,6 +7,7 @@ import { TYPES, aPdf, aVideo, youtubeId, lienYoutube, safeFileName, storagePathF
 import Topbar from '../components/Topbar';
 import Icon from '../components/Icon';
 import QuizAdmin from './QuizAdmin';
+import BacBlancAdmin from './BacBlancAdmin';
 import MessagesAdmin from './MessagesAdmin';
 import AbonnementsAdmin from './AbonnementsAdmin';
 import BibliothequeAdmin from './BibliothequeAdmin';
@@ -134,6 +135,13 @@ export default function AdminPage() {
           </button>
           <button
             type="button"
+            className={tab === 'bacblanc' ? 'active' : ''}
+            onClick={() => { setEditing(null); setTab('bacblanc'); }}
+          >
+            Bac blanc
+          </button>
+          <button
+            type="button"
             className={tab === 'messages' ? 'active' : ''}
             onClick={() => { setEditing(null); setTab('messages'); }}
           >
@@ -193,6 +201,8 @@ export default function AdminPage() {
         {tab === 'eleves' && <StudentList />}
 
         {tab === 'quiz' && <QuizAdmin niveaux={niveaux} />}
+
+        {tab === 'bacblanc' && <BacBlancAdmin niveaux={niveaux} />}
 
         {tab === 'messages' && <MessagesAdmin />}
 

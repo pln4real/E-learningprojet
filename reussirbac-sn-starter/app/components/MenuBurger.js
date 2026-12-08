@@ -58,6 +58,7 @@ export default function MenuBurger({ className = '' }) {
 
             <p className="mb-titre">Outils</p>
             {lien('/plan', 'Mon plan de révision')}
+            {lien('/bac-blanc', 'Bac blanc national')}
             {lien('/atelier', 'Atelier d\'entraînement')}
             {lien('/amis', 'Mon cercle')}
             {lien('/bibliotheque', 'Bibliothèque')}
