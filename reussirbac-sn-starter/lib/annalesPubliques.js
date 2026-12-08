@@ -63,6 +63,12 @@ export async function exercicesDe(id) {
 // Texte des ÉNONCÉS seulement (jamais le corrigé) : les zones d'énoncé viennent du découpage de l'Atelier.
 // Un PDF scanné (images) ne donne aucun texte : la page s'affiche alors sans.
 async function pdfjsServeur() {
+  // Le « worker » de pdf.js est chargé ici explicitement : sinon Vercel ne l'embarque pas
+  // et pdf.js échoue en cherchant le fichier au moment de lire le PDF.
+  if (!globalThis.pdfjsWorker) {
+    const w = await import('pdfjs-dist/legacy/build/pdf.worker.js');
+    globalThis.pdfjsWorker = w.default || w;
+  }
   const m = await import('pdfjs-dist/legacy/build/pdf.js');
   return m.default || m;
 }
@@ -85,6 +91,7 @@ export async function enoncesTexte(ressource, exercices, max = 20000) {
     if (error || !blob) return [];
     return await texteDesZones(new Uint8Array(await blob.arrayBuffer()), exercices, max);
   } catch (err) {
+    console.error('enoncesTexte', ressource.id, err && err.message);
     return [];
   }
 }
