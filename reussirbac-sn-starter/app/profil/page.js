@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabaseClient';
+import { toutesLesLignes } from '../../lib/lignes';
 import { viderTout } from '../../lib/horsligne';
 import Topbar from '../components/Topbar';
 import MonAbonnement from '../components/MonAbonnement';
@@ -43,7 +44,7 @@ export default function ProfilPage() {
         supabase.rpc('mon_palier'),
         supabase.from('progression_utilisateur').select('ressource_id').eq('user_id', user.id).eq('vu', true),
         supabase.from('quiz_resultats').select('quiz_id, score, total, fait_le, quiz(titre)').eq('user_id', user.id),
-        supabase.from('ressources').select('id, chapitres(matieres(id, nom, niveaux(nom)))').eq('statut', 'publie'),
+        toutesLesLignes(() => supabase.from('ressources').select('id, chapitres(matieres(id, nom, niveaux(nom)))').eq('statut', 'publie').order('id')),
       ]);
       if (!actif) return;
       setUser(user);
