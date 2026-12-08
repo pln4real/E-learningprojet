@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabaseClient';
+import { toutesLesLignes } from '../../lib/lignes';
 import { TYPES, aPdf, aVideo, youtubeId, lienYoutube, safeFileName, storagePathFromUrl } from '../../lib/media';
 import Topbar from '../components/Topbar';
 import Icon from '../components/Icon';
@@ -811,10 +812,11 @@ function ResourceList({ niveaux, onEdit, onAddOther }) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    // par pages : Supabase s'arrête à 1 000 lignes, et il y a plus de contenus que cela
+    const { data, error } = await toutesLesLignes(() => supabase
       .from('ressources')
       .select('*, chapitres(id, nom, ordre, matieres(id, nom, ordre, niveaux(id, nom, ordre)))')
-      .order('cree_le', { ascending: true });
+      .order('cree_le', { ascending: true }).order('id'));
     if (error) setError(error.message);
     setItems(data || []);
     setLoading(false);
@@ -1071,7 +1073,7 @@ function StudentList() {
   const [okId, setOkId] = useState(null);
 
   useEffect(() => {
-    supabase.from('profils').select('*').order('cree_le', { ascending: false }).limit(1000)
+    toutesLesLignes(() => supabase.from('profils').select('*').order('cree_le', { ascending: false }).order('id'))
       .then(({ data, error }) => {
         if (error) setError(error.message);
         setEleves(data || []);

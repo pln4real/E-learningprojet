@@ -93,7 +93,7 @@ async function lignesPage(pdf, p, cols) {
 // Devine la mise en page : une ou deux colonnes, et l'en-tête / pied de page répétés sur chaque page.
 export async function analyserMiseEnPage(pdf) {
   const n = Math.min(pdf.numPages, 8);
-  let deux = 0, un = 0;
+  let deux = 0, un = 0, traversantes = 0;
   const hauts = new Map(), bas = new Map();
   const candidatsHaut = [], candidatsBas = [];
   const CONTENU = /^(exercices?|probl[eè]mes?|solutions?|corrig[eé]s?|corrections?|r[eé]ponses?|questions?|partie)\b/i;
@@ -102,8 +102,10 @@ export async function analyserMiseEnPage(pdf) {
     const lignes = await lignesPage(pdf, p, 1);
     // une ligne coupée au milieu par un espace large = deux colonnes côte à côte
     lignes.forEach((l) => {
-      if (l.items.length < 2) return;
       const centre = l.W / 2, marge = l.W * 0.02;
+      // texte qui passe sans coupure par le milieu de la page : impossible sur deux colonnes (sauf les titres)
+      if (l.items.some((i) => i.x < centre - marge && i.x + i.w > centre + marge)) traversantes += 1;
+      if (l.items.length < 2) return;
       const gauche = l.items.some((i) => i.x + i.w <= centre - marge * 0.3);
       const droite = l.items.some((i) => i.x >= centre + marge * 0.3);
       if (!gauche || !droite) return;
@@ -134,55 +136,137 @@ export async function analyserMiseEnPage(pdf) {
   const dansBas = intrus(candidatsBas.filter((x) => x.pos > 1 - pied && !repetesBas.has(x.cle)));
   if (dansBas.length) pied = Math.max(0, 1 - Math.max(...dansBas) - 0.004);
   return {
-    col: deux >= 6 && deux > un * 3 ? 2 : 1,
+    // les tableaux et les QCM « a) ... b) ... » ressemblent à deux colonnes : il faut aussi que presque aucune ligne
+    // ne traverse le milieu de la page
+    col: deux >= 6 && deux > un * 3 && deux > traversantes * 2 ? 2 : 1,
     haut: Math.round(Math.min(0.12, haut) * 1000) / 1000,
     bas: Math.round(Math.min(0.12, pied) * 1000) / 1000,
   };
 }
 
-// Propose des marqueurs en lisant le texte du PDF (mots « Exercice n », « Solution n »...).
-// Ne marche pas sur les PDF scannés (images) : l'admin pose alors les traits à la main.
-// Reconnaît une correction : un titre « Corrigé / Correction / Solutions / Réponses », un « Solution n » ou
-// « Correction de l'exercice n », ou un « Exercice n » dont le numéro revient une 2e fois (la partie corrigé).
+// Propose des marqueurs en lisant le texte du PDF. Ne marche pas sur les PDF scannés (images) :
+// l'admin pose alors les traits à la main.
+// Titres reconnus, du plus courant au plus rare (on garde la première famille présente dans le PDF) :
+//   1. « Exercice n » / « Problème n » (même mal extraits : « EX ERCICE », « EXERCICE 0 2 », « 1. EXERCICE 04 ») ;
+//   2. « Épreuve de ... » (sujets d'examen à la suite), et « Série n » dans la partie corrigé ;
+//   3. « Sujet n » / « Texte n » (dissertations, commentaires).
+// Corrections reconnues : « Solution n », « Correction de l'exercice n », « Corrigé n°n » ; un « Exercice n » dont le
+// numéro revient (la partie corrigé) ; un simple titre « Corrigé / Correction » : correction de l'exercice en cours s'il
+// est le seul sans correction (exercice puis sa correction, à la suite), sinon début de toute la partie corrigé.
+// Les exercices sont numérotés dans l'ordre (1, 2, 3...), même si le PDF saute des numéros.
+const RE_EXERCICE = /^(?:\d{1,2}\s*[.)\-–]\s*)?(?:e\s?x\s?e\s?r\s?c\s?i\s?c\s?e|p\s?r\s?o\s?b\s?l\s?[eè]\s?m\s?e)\b\s*(?:n\s*[°o:]?\s*)?(\d)(?:\s?(\d)(?!\s*(?:pts?|points?)\b))?/i;
+const RE_EPREUVE = /^[ée]\s?p\s?r\s?e\s?u\s?v\s?e\s+d/i;
+const RE_OFFICIEL = /^(?:r[ée]\s?p\s?u\s?b\s?l\s?i\s?q\s?u\s?e\s+du|inspection\s+d|minist[eè]re\s+de)/i;
+const RE_SERIE = /(?:^|[-–—]\s*)s[ée]rie\s+(\d+)\s*$/i;
+const RE_SOUS = /^(?:[^\d]{0,25}[-–—]\s*)?(sujet|texte)\s*(?:n\s*[°o]?\s*)?(\d+)\b/i;
+const RE_TITRE = /^(?:[•·\-]\s*)?(?:corrig[eé]s?|corrections?|solutions?|r[eé]ponses?|[eé]l[eé]ments de (?:r[eé]ponse|correction)|analyse (?:et compr[ée]hension )?du sujet)s?\s*(?:$|[-–—:|(]|\s(?:de|du|des|d['’]|pour|propos[ée]e|d[ée]taill[ée]e|synth[ée]tique|compl[eè]te)\b)/i;
+const RE_ETIQUETTE = /^(?:corrig[eé]s?|corrections?|solutions?|r[eé]ponses?)\s*(?:de\s+l['’]?\s*exercices?|d['’]\s*exercices?|des\s+exercices?)?\s*[:.\-–—]?\s*(?:n\s*[°o:]?\s*)?(?:\d+[.,])?(\d+)\s*[:.)\-–—]*\s*(?:\(.*\))?$/i;
+
+function numeroExercice(s) {
+  const m = s.match(RE_EXERCICE);
+  return m ? Number(m[1] + (m[2] || '')) : 0;
+}
+
 export async function detecterMarqueurs(pdf, d = 's', cfg = {}) {
-  const out = [];
   const cols = nbCol(cfg);
   const haut = cfg.haut || 0, bas = cfg.bas || 0;
-  let correction = d === 'c';
-  const vus = new Set();
-  const TITRE = /^(?:corrig[eé]s?|corrections?|solutions?|r[eé]ponses?|[eé]l[eé]ments de (?:r[eé]ponse|correction))s?\s*(?:$|[-–—:|]|\s(?:de|du|des|d['’]|pour)\b)/i;
-  const ETIQUETTE = /^(?:corrig[eé]s?|corrections?|solutions?|r[eé]ponses?)\s*(?:de\s+l['’]?\s*exercices?|d['’]\s*exercices?|des\s+exercices?)?\s*[:.\-–—]?\s*(?:n\s*[°o:]?\s*)?(?:\d+[.,])?(\d+)\s*[:.)\-–—]*\s*(?:\(.*\))?$/i;
+  // 1. Toutes les lignes utiles, dans l'ordre de lecture
+  const L = [];
   for (let p = 1; p <= pdf.numPages; p++) {
     const lignes = await lignesPage(pdf, p, cols);
-    for (const l of lignes) {
+    lignes.forEach((l, i) => {
       const s = l.texte;
       // en-tête / pied de page : ignorés, SAUF un titre numéroté (« Exercice 3 », « Solution 3 ») qui compte toujours
-      if ((l.haut < haut - 0.002 || l.haut > 1 - bas) && !/^(exercice|probl[eè]me)\s*n?\s*[°o:]?\s*\d/i.test(s) && !ETIQUETTE.test(s)) continue;
-      const yTop = clamp01(l.haut - 0.006);
-      const base = { d, p, c: l.col, y: yTop, auto: true, texte: s };
-      const strict = s.match(ETIQUETTE);
-      if (strict) {
-        // « Solution 3 », « Correction de l'exercice 3 », « Corrigé n°3 » : une ligne qui ne contient que ça
-        if (d === 's') correction = true;
-        out.push({ ...base, k: 'co', n: Number(strict[1]) });
-        continue;
-      }
-      if (d === 's' && TITRE.test(s) && s.split(' ').length <= 8 && !/[.!?]$/.test(s)) {
-        // simple titre « CORRIGÉ », « Correction de la série C3 » : tout ce qui suit est du corrigé
-        correction = true; out.push({ ...base, k: 'x', n: 0 });
-        continue;
-      }
-      if (/^(exercice|probl[eè]me)\b/i.test(s)) {
-        const m = s.match(/(\d+)/);
-        if (!m) continue;
-        const n = Number(m[1]);
-        if (!correction && vus.has(n) && d === 's') correction = true; // le numéro revient : c'est la partie corrigé
-        if (correction) out.push({ ...base, k: 'co', n });
-        else { vus.add(n); out.push({ ...base, k: 'ex', n }); }
-      }
-    }
+      if ((l.haut < haut - 0.002 || l.haut > 1 - bas) && !numeroExercice(s) && !RE_ETIQUETTE.test(s)) return;
+      L.push({ p, c: l.col, haut: l.haut, s, rang: i });
+    });
   }
-  return out;
+  // 2. Famille de titres présente dans ce PDF
+  const nbEx = L.filter((l) => numeroExercice(l.s)).length;
+  const nbEpreuves = L.filter((l) => RE_EPREUVE.test(l.s)).length;
+  const famille = nbEx ? 'exercice' : nbEpreuves >= 2 ? 'epreuve' : 'sujet';
+  const estTitre = (s) => RE_TITRE.test(s) && s.split(' ').length <= 8 && !/[.!?]$/.test(s);
+  // nature de la prochaine ligne « de structure » (sert à savoir si un « Sujet 2 » ouvre un nouvel exercice)
+  const nature = (s) => (RE_ETIQUETTE.test(s) || estTitre(s) ? 'corr' : numeroExercice(s) ? 'ex' : s.length < 140 && RE_SOUS.test(s) ? 'sous' : '');
+  const suivante = new Array(L.length).fill('');
+  for (let i = L.length - 2, n = ''; i >= 0; i--) { const k = nature(L[i + 1].s); if (k) n = k; suivante[i] = n; }
+
+  const out = [];
+  const unites = []; // { n, co }
+  const parEtiquette = new Map();
+  let correction = d === 'c';
+  let pageUnite = 0;
+  const marque = (l, k, n, y) => out.push({ d, p: l.p, c: l.c, y: y ?? clamp01(l.haut - 0.006), k, n, auto: true, texte: l.s });
+  const nouvelle = (l, etiquette, y) => {
+    const u = { n: unites.length + 1, co: false };
+    unites.push(u); if (etiquette) parEtiquette.set(etiquette, u.n);
+    pageUnite = l.p; marque(l, 'ex', u.n, y);
+  };
+  const corrige = (l, n) => { const u = unites.find((x) => x.n === n); if (u) u.co = true; marque(l, 'co', n); };
+
+  L.forEach((l, i) => {
+    const s = l.s;
+    const strict = s.match(RE_ETIQUETTE);
+    if (strict) { // « Solution 3 », « Correction de l'exercice 3 » : une ligne qui ne contient que ça
+      const e = 'ex' + Number(strict[1]);
+      corrige(l, parEtiquette.get(e) || Number(strict[1]));
+      return;
+    }
+    if (d === 's' && !correction && estTitre(s)) {
+      const sans = unites.filter((u) => !u.co);
+      const cour = unites[unites.length - 1];
+      if (sans.length === 1 && sans[0] === cour) corrige(l, cour.n); // exercice puis sa correction, à la suite
+      else if (unites.length) { correction = true; marque(l, 'x', 0); } // début de la partie corrigé
+      return;
+    }
+    if (famille === 'exercice') {
+      const num = numeroExercice(s);
+      if (num) {
+        const e = 'ex' + num;
+        if (!correction && parEtiquette.has(e) && d === 's') correction = true; // le numéro revient : partie corrigé
+        if (correction) corrige(l, parEtiquette.get(e) || num);
+        else nouvelle(l, e);
+        return;
+      }
+      // « Sujet 2 » après la correction du sujet 1, et suivi de sa propre correction : un exercice de plus
+      const cour = unites[unites.length - 1];
+      if (!correction && cour && cour.co && s.length < 140 && RE_SOUS.test(s) && suivante[i] === 'corr') nouvelle(l, null);
+      return;
+    }
+    if (famille === 'epreuve') {
+      const serie = s.match(RE_SERIE);
+      if (serie && (unites.length > 1 || d === 'c')) { correction = true; corrige(l, Number(serie[1])); return; }
+      if (correction) return;
+      // une épreuve commence en haut de page : le bandeau officiel (République, Inspection...) ou le titre « Épreuve de »
+      const enTete = l.rang < 6 && l.haut < 0.4 && (RE_OFFICIEL.test(s) || RE_EPREUVE.test(s));
+      if (enTete && pageUnite !== l.p) nouvelle(l, null, clamp01(Math.max(haut, 0.02)));
+      return;
+    }
+    // famille « sujet » : chaque « Sujet n » / « Texte n » est un exercice ; dans la partie corrigé, sa correction
+    const m = s.length < 140 && s.match(RE_SOUS);
+    if (!m) return;
+    const e = m[1].toLowerCase() + Number(m[2]);
+    if (correction) { // corrigé dans un autre PDF : on se fie au numéro du sujet
+      const n = parEtiquette.get(e) || (d === 'c' ? Number(m[2]) : 0);
+      if (n) corrige(l, n);
+      return;
+    }
+    if (parEtiquette.has(e) && d === 's') { correction = true; corrige(l, parEtiquette.get(e)); return; }
+    nouvelle(l, e);
+  });
+
+  // 3. Un énoncé d'une seule ligne (« Sujet 2 : L'art imite-t-il la nature ? ») suivi aussitôt de sa correction serait
+  //    trop court pour être gardé : on remonte un peu son trait, sans empiéter sur la zone d'avant.
+  const tries = trierMarqueurs(out);
+  tries.forEach((m, i) => {
+    const suiv = tries[i + 1], prec = tries[i - 1];
+    if (m.k !== 'ex' || !suiv || suiv.p !== m.p || suiv.c !== m.c) return;
+    const manque = HAUTEUR_MIN + 0.005 - (suiv.y - m.y);
+    if (manque <= 0) return;
+    const mini = prec && prec.p === m.p && prec.c === m.c ? prec.y + HAUTEUR_MIN + 0.005 : Math.max(haut, 0.02);
+    m.y = Math.round(Math.max(mini, m.y - manque) * 10000) / 10000;
+  });
+  return tries;
 }
 
 // ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabaseClient';
+import { toutesLesLignes, parPaquets } from '../../lib/lignes';
 import { tirerSujet, NB_MAX, TYPES_ATELIER } from '../../lib/atelier';
 import AtelierShell from '../components/AtelierShell';
 import Icon from '../components/Icon';
@@ -116,8 +117,8 @@ function Contenu() {
       if (!actif) return;
       setChapitres(chs);
       if (!chs.length) return;
-      const { data: rs } = await supabase.from('ressources').select('id, chapitre_id, type').in('chapitre_id', chs.map((c) => c.id)).in('type', ['exercice', 'annale']).not('url_fichier', 'is', null);
-      const { data: exs } = (rs && rs.length) ? await supabase.from('exercices').select('id, ressource_id').in('ressource_id', rs.map((r) => r.id)) : { data: [] };
+      const { data: rs } = await toutesLesLignes(() => supabase.from('ressources').select('id, chapitre_id, type').in('chapitre_id', chs.map((c) => c.id)).in('type', ['exercice', 'annale']).not('url_fichier', 'is', null).order('id'));
+      const { data: exs } = (rs && rs.length) ? await parPaquets(rs.map((r) => r.id), (ids) => supabase.from('exercices').select('id, ressource_id').in('ressource_id', ids).order('id')) : { data: [] };
       if (!actif) return;
       const nbEx = {};
       (exs || []).forEach((e) => { nbEx[e.ressource_id] = (nbEx[e.ressource_id] || 0) + 1; });
@@ -153,12 +154,12 @@ function Contenu() {
     if (!matiereId) { setErreur('Choisis d\'abord une classe et une matière.'); return; }
     if (!chapitresActifs.length) { setErreur('Choisis au moins un chapitre, ou touche « Tout le programme ».'); return; }
     setOccupe(true);
-    const { data: ressources, error } = await supabase.from('ressources')
+    const { data: ressources, error } = await toutesLesLignes(() => supabase.from('ressources')
       .select('id, chapitre_id, type, duree_min, bareme')
-      .in('chapitre_id', chapitresActifs.map((c) => c.id)).in('type', types).not('url_fichier', 'is', null);
+      .in('chapitre_id', chapitresActifs.map((c) => c.id)).in('type', types).not('url_fichier', 'is', null).order('id'));
     if (error) { setErreur('Impossible de lire les sujets pour le moment. Réessaie dans un instant.'); setOccupe(false); return; }
     const { data: exs } = (ressources && ressources.length)
-      ? await supabase.from('exercices').select('id, ressource_id').in('ressource_id', ressources.map((r) => r.id))
+      ? await parPaquets(ressources.map((r) => r.id), (ids) => supabase.from('exercices').select('id, ressource_id').in('ressource_id', ids).order('id'))
       : { data: [] };
     // Un PDF découpé est tiré exercice par exercice (identifiant préfixé par « x »), sinon en entier
     const parRes = {};

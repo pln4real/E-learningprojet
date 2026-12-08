@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
+import { toutesLesLignes } from '../../lib/lignes';
 import { cheminStockage } from '../../lib/media';
 import { chargerPdfjs } from '../../lib/pdfjs';
 import { detecterMarqueurs, analyserMiseEnPage, exercicesDepuisMarqueurs, assemblerPdf, trierMarqueurs, clamp01 } from '../../lib/decoupe';
@@ -133,10 +134,10 @@ export default function DecoupeAdmin() {
   const [modifie, setModifie] = useState(false);
 
   useEffect(() => {
-    supabase.from('ressources')
+    toutesLesLignes(() => supabase.from('ressources')
       .select('id, titre, type, url_fichier, url_corrige, decoupe, chapitres(nom, matieres(nom, niveaux(nom)))')
       .in('type', ['exercice', 'annale']).not('url_fichier', 'is', null)
-      .order('cree_le', { ascending: false }).limit(300)
+      .order('cree_le', { ascending: false }).order('id'))
       .then(({ data, error }) => {
         if (error) setMsg({ texte: 'Lance d\'abord le script SQL 23 dans Supabase (Atelier par exercice).', erreur: true });
         setListe(data || []);
