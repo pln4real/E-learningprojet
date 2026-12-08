@@ -125,7 +125,9 @@ export async function texteDesZones(octets, exercices, max = 20000) {
         for (const l of await lignesPage(s.p)) {
           if (l.haut < s.y0 - 0.003 || l.haut >= s.y1 - 0.006) continue;
           const items = s.x0 === undefined ? l.items : l.items.filter((i) => i.x >= s.x0 - 0.01 && i.x < s.x1);
-          const t = items.map((i) => i.s).join(' ').replace(/\s+/g, ' ').trim();
+          const t = items.map((i) => i.s).join(' ')
+            .replace(/\u001c/g, 'fi').replace(/\u001d/g, 'fl').replace(/[\u0000-\u001f]/g, ' ') // ligatures « fi », « fl » de certains PDF
+            .replace(/\s+/g, ' ').trim();
           if (t) lignes.push(t);
         }
       }
